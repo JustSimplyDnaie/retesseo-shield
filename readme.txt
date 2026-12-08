@@ -75,3 +75,7 @@ Imagick with WebP support, or GD with imagewebp().
 
 = 2026.12.6 =
 * First public release.
+
+== No warranty ==
+
+This plugin is provided "as is", with absolutely no warranty of any kind. Use it at your own risk; see the GPL-2.0 licence for the full terms.
