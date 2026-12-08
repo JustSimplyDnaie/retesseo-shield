@@ -17,7 +17,7 @@
  * Code by JustSimplyDnaie (https://dnaie.com).
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * @package SimplyServicesShield
+ * @package RetesseoShield
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -419,7 +419,7 @@ final class SSS_Antispam {
 		}
 		$v = self::verdict( array( 'name' => (string) $login, 'email' => (string) $email, 'message' => '' ), 'sign-up' );
 		if ( $v['spam'] && is_wp_error( $errors ) ) {
-			$errors->add( 'sss_spam', __( 'Sorry, that sign-up looked automated. Please reload the page and try again.', 'simplyservices-shield' ) );
+			$errors->add( 'sss_spam', __( 'Sorry, that sign-up looked automated. Please reload the page and try again.', 'retesseo-shield' ) );
 		}
 		return $errors;
 	}
@@ -461,7 +461,7 @@ final class SSS_Antispam {
 		}
 		$v = self::verdict( self::pick( $data ), 'WPForms' );
 		if ( $v['spam'] && function_exists( 'wpforms' ) ) {
-			wpforms()->process->errors[ $form['id'] ]['header'] = __( 'Sorry, that message looked automated. Please reload the page and try again.', 'simplyservices-shield' );
+			wpforms()->process->errors[ $form['id'] ]['header'] = __( 'Sorry, that message looked automated. Please reload the page and try again.', 'retesseo-shield' );
 		}
 	}
 
@@ -472,7 +472,7 @@ final class SSS_Antispam {
 		}
 		$v = self::verdict( self::pick( $data ), 'Elementor form' );
 		if ( $v['spam'] ) {
-			$handler->add_error_message( __( 'Sorry, that message looked automated. Please reload the page and try again.', 'simplyservices-shield' ) );
+			$handler->add_error_message( __( 'Sorry, that message looked automated. Please reload the page and try again.', 'retesseo-shield' ) );
 			$handler->add_error( '__all__', '' );
 			$handler->is_success = false;
 		}

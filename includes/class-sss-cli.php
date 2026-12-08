@@ -1,5 +1,7 @@
 <?php
 /**
+ * Retesseo Shield WP-CLI commands (the command stays `wp shield`).
+ *
  * WP-CLI: wp shield status | wp shield set <spam|consent|policies|hardening|speed> < json | wp shield import-surecookie | wp shield reask
  *         wp shield clear-caches | wp shield images <build|status|clean> [--force] [--quality=82]
  *
@@ -7,7 +9,7 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * @package SimplyServicesShield
+ * @package RetesseoShield
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -98,4 +100,4 @@ final class SSS_CLI {
 	}
 }
 
-WP_CLI::add_command( 'shield', 'SSS_CLI' );
+WP_CLI::add_command( 'shield', 'SSS_CLI', array( 'shortdesc' => 'Retesseo Shield: antispam, cookie consent, policies, hardening and speed.' ) );

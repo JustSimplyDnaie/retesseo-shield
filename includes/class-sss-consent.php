@@ -16,7 +16,7 @@
  * Code by JustSimplyDnaie (https://dnaie.com).
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * @package SimplyServicesShield
+ * @package RetesseoShield
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -423,7 +423,7 @@ final class SSS_Consent {
 		$svc   = self::services();
 		$seen  = self::seen();
 		$out   = '<div class="sss-cookie-table">';
-		$out  .= '<h3>' . esc_html__( 'Strictly necessary', 'simplyservices-shield' ) . '</h3><p>These make the site work and keep it secure, so they don’t need your consent.</p>';
+		$out  .= '<h3>' . esc_html__( 'Strictly necessary', 'retesseo-shield' ) . '</h3><p>These make the site work and keep it secure, so they don’t need your consent.</p>';
 		$out  .= '<table><thead><tr><th>Name</th><th>What it does</th><th>How long</th></tr></thead><tbody>';
 		$out  .= '<tr><td>' . esc_html( self::COOKIE ) . '</td><td>Remembers your cookie choices on this site</td><td>' . (int) $c['duration'] . ' days</td></tr>';
 		$out  .= '</tbody></table>';

@@ -1,4 +1,4 @@
-/* SimplyServices Shield: consent banner and settings. Code by JustSimplyDnaie (https://dnaie.com). SPDX-License-Identifier: GPL-2.0-or-later */
+/* Retesseo Shield: consent banner and settings. Code by JustSimplyDnaie (https://dnaie.com). SPDX-License-Identifier: GPL-2.0-or-later */
 .sss, .sss-modal, #sss-float {
 	--sss-bg: #ffffff; --sss-fg: #18201c; --sss-muted: #4d5a53; --sss-line: #d9dfdb; --sss-soft: #f2f5f3;
 	--sss-btn: var(--sss-accent, #1f6f50); --sss-btn-fg: #ffffff;

@@ -11,7 +11,7 @@
  * Code by JustSimplyDnaie (https://dnaie.com).
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * @package SimplyServicesShield
+ * @package RetesseoShield
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -177,7 +177,7 @@ final class SSS_Speed {
 				'id'    => 'sss-clear-caches',
 				'title' => $just ? 'Caches cleared ✓' : 'Clear caches',
 				'href'  => self::clear_url( $here ),
-				'meta'  => array( 'title' => 'SimplyServices Shield: clear this site’s caches and refresh the theme’s CSS and JavaScript in browsers' ),
+				'meta'  => array( 'title' => 'Retesseo Shield: clear this site’s caches and refresh the theme’s CSS and JavaScript in browsers' ),
 			)
 		);
 	}

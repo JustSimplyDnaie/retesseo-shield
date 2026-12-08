@@ -1,27 +1,27 @@
 <?php
 /**
- * Plugin Name:       SimplyServices Shield - Antispam, privacy and cookies
- * Plugin URI:        https://github.com/JustSimplyDnaie/simplyservices-shield
- * Description:       Spam protection for comments, sign-ups and forms (signed time stamp, hidden field and scored rules), a cookie consent manager that holds back trackers and embeds until visitors agree (with a consent log), one place for the site's privacy and cookie policies, hardening (private user names, XML-RPC off or limited) and speed (theme files refreshed by file time, Clear caches, WebP images, no emoji script, trackers started after the first interaction).
- * Version:           2026.12.5
+ * Plugin Name:       Retesseo Shield - Antispam, privacy and cookies
+ * Plugin URI:        https://github.com/JustSimplyDnaie/retesseo-shield
+ * Description:       Spam protection for comments, sign-ups and forms (signed time stamp, hidden field and scored rules), a cookie consent manager that holds back trackers and embeds until visitors agree (with a consent log), one place for the site's privacy and cookie policies, hardening (private user names, XML-RPC off or limited) and speed (theme files refreshed by file time, Clear caches, WebP images, no emoji script, trackers started after the first interaction). Made by JustSimplyDnaie for Retesseo.
+ * Version:           2026.12.6
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            JustSimplyDnaie
  * Author URI:        https://dnaie.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       simplyservices-shield
+ * Text Domain:       retesseo-shield
  *
- * Code by JustSimplyDnaie (https://dnaie.com).
+ * Retesseo Shield: made by JustSimplyDnaie (https://dnaie.com) for Retesseo (https://retesseo.com).
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * @package SimplyServicesShield
+ * @package RetesseoShield
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SSS_VERSION', '2026.12.5' );
+define( 'SSS_VERSION', '2026.12.6' );
 define( 'SSS_FILE', __FILE__ );
 define( 'SSS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SSS_URL', plugin_dir_url( __FILE__ ) );

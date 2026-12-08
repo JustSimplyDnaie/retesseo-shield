@@ -6,7 +6,7 @@
  * Code by JustSimplyDnaie (https://dnaie.com).
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * @package SimplyServicesShield
+ * @package RetesseoShield
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;

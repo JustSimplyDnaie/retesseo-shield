@@ -1,16 +1,20 @@
-=== SimplyServices Shield - Antispam, privacy and cookies ===
+=== Retesseo Shield - Antispam, privacy and cookies ===
 Contributors: justsimplydnaie
 Tags: antispam, cookie consent, gdpr, consent log, webp
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2026.12.5
+Stable tag: 2026.12.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Antispam, cookie consent with a consent log, policy pages, hardening and speed tweaks in one small plugin. No outside service.
+*Shields* your WordPress site from spam, and helps *shield* you from cookie-law trouble with logged consent.
 
 == Description ==
+
+Retesseo Shield — made by JustSimplyDnaie (https://dnaie.com) for Retesseo (https://retesseo.com).
+
+Retesseo Shield *shields* your WordPress site from spam — and helps *shield* you from the cookie-law and GDPR kind of trouble, with consent that's asked properly and logged, so you can show it was. Not legal advice.
 
 Shield covers five things a small site usually needs five plugins for. It sends nothing to any outside service.
 
@@ -52,9 +56,9 @@ Shield covers five things a small site usually needs five plugins for. It sends 
 
 == Installation ==
 
-1. Upload the `simplyservices-shield` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New → Upload.
+1. Upload the `retesseo-shield` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New → Upload.
 2. Activate the plugin.
-3. Open Shield in the admin menu. Antispam and hardening work straight away. Switch on cookie consent, delayed trackers and WebP copies where you need them.
+3. Open Retesseo Shield in the admin menu. Antispam and hardening work straight away. Switch on cookie consent, delayed trackers and WebP copies where you need them.
 
 == Frequently Asked Questions ==
 
@@ -69,5 +73,5 @@ Imagick with WebP support, or GD with imagewebp().
 
 == Changelog ==
 
-= 2026.12.5 =
+= 2026.12.6 =
 * First public release.

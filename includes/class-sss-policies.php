@@ -12,7 +12,7 @@
  * Code by JustSimplyDnaie (https://dnaie.com).
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * @package SimplyServicesShield
+ * @package RetesseoShield
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -64,7 +64,7 @@ final class SSS_Policies {
 			$to = $p['cookie_url'] ? $p['cookie_url'] : $p['privacy_url'];
 		}
 		if ( $to ) {
-			wp_redirect( esc_url_raw( $to ), 301, 'SimplyServices Shield' ); // phpcs:ignore WordPress.Security.SafeRedirect -- set by the site's admin.
+			wp_redirect( esc_url_raw( $to ), 301, 'Retesseo Shield' ); // phpcs:ignore WordPress.Security.SafeRedirect -- set by the site's admin.
 			exit;
 		}
 	}
@@ -119,7 +119,7 @@ final class SSS_Policies {
 			return;
 		}
 		?>
-		<a id="sss-back" href="<?php echo esc_url( $url ); ?>" hidden>&larr; <?php echo esc_html( '' !== trim( (string) $p['back_label'] ) ? $p['back_label'] : __( 'Back', 'simplyservices-shield' ) ); ?></a>
+		<a id="sss-back" href="<?php echo esc_url( $url ); ?>" hidden>&larr; <?php echo esc_html( '' !== trim( (string) $p['back_label'] ) ? $p['back_label'] : __( 'Back', 'retesseo-shield' ) ); ?></a>
 		<style>
 			#sss-back{position:fixed;left:16px;bottom:16px;z-index:99990;display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:0 16px;border-radius:999px;background:#1d2420;color:#fff;border:1px solid rgb(255 255 255 / .35);font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 10px 28px rgb(0 0 0 / .25)}
 			#sss-back:hover,#sss-back:focus-visible{background:#000;outline:2px solid currentColor;outline-offset:2px}

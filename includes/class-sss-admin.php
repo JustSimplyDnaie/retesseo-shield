@@ -1,12 +1,12 @@
 <?php
 /**
- * Admin screens: Shield → Overview, Antispam, Cookies, Consent log, Policies, Hardening, Speed (site admins).
+ * Admin screens: Retesseo Shield → Overview, Antispam, Cookies, Consent log, Policies, Hardening, Speed (site admins).
  *
  * Code by JustSimplyDnaie (https://dnaie.com).
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * @package SimplyServicesShield
+ * @package RetesseoShield
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -32,8 +32,8 @@ final class SSS_Admin {
 	public static function menu() {
 		$held = count( array_filter( SSS_Antispam::held(), static function ( $x ) { return 'held' === $x['state']; } ) );
 		$bub  = $held ? ' <span class="awaiting-mod">' . (int) $held . '</span>' : '';
-		add_menu_page( 'Shield', 'Shield' . $bub, self::CAP, 'sss', array( __CLASS__, 'page_overview' ), 'dashicons-shield', 80 );
-		add_submenu_page( 'sss', 'Shield overview', 'Overview', self::CAP, 'sss', array( __CLASS__, 'page_overview' ) );
+		add_menu_page( 'Retesseo Shield', 'Retesseo Shield' . $bub, self::CAP, 'sss', array( __CLASS__, 'page_overview' ), 'dashicons-shield', 80 );
+		add_submenu_page( 'sss', 'Retesseo Shield overview', 'Overview', self::CAP, 'sss', array( __CLASS__, 'page_overview' ) );
 		add_submenu_page( 'sss', 'Antispam', 'Antispam' . $bub, self::CAP, 'sss-antispam', array( __CLASS__, 'page_antispam' ) );
 		add_submenu_page( 'sss', 'Cookies and consent', 'Cookies', self::CAP, 'sss-cookies', array( __CLASS__, 'page_cookies' ) );
 		add_submenu_page( 'sss', 'Consent log', 'Consent log', self::CAP, 'sss-log', array( __CLASS__, 'page_log' ) );
@@ -78,7 +78,7 @@ final class SSS_Admin {
 	}
 
 	private static function foot() {
-		echo '<p class="sss-credit">SimplyServices Shield ' . esc_html( SSS_VERSION ) . ' · Code by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a></p></div>';
+		echo '<p class="sss-credit">Retesseo Shield ' . esc_html( SSS_VERSION ) . ' · Made by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a> for <a href="https://retesseo.com" target="_blank" rel="noopener">Retesseo</a></p></div>';
 	}
 
 	private static function form_open( $part ) {
@@ -104,7 +104,7 @@ final class SSS_Admin {
 		$sp            = SSS_Settings::get( 'speed' );
 		$xm            = SSS_Hardening::xmlrpc_mode();
 		$on            = array_keys( array_filter( array( 'theme files by file time' => $sp['bust'], 'no emoji script' => $sp['emoji'], 'trackers after first interaction' => $sp['delay'], 'WebP images' => $sp['webp'] ) ) );
-		self::head( 'Shield', 'Antispam, cookie consent, policies, hardening and speed for this site.' );
+		self::head( 'Retesseo Shield', 'Antispam, cookie consent, policies, hardening and speed for this site.' );
 		echo '<div class="sss-cards">';
 		printf( '<div class="sss-card"><small>Spam held, last 30 days</small><b>%d</b><small>%d messages let through</small></div>', (int) $h, (int) $o );
 		printf( '<div class="sss-card"><small>Waiting for review</small><b>%d</b><small><a href="%s">Open the spam folder</a></small></div>', (int) $waiting, esc_url( admin_url( 'admin.php?page=sss-antispam' ) ) );
@@ -168,7 +168,7 @@ final class SSS_Admin {
 		list( $h, $o ) = SSS_Antispam::totals();
 		$show = isset( $_GET['show'] ) ? sanitize_key( wp_unslash( $_GET['show'] ) ) : 'held'; // phpcs:ignore WordPress.Security.NonceVerification
 		$list = array_values( array_filter( $held, static function ( $x ) use ( $show ) { return 'all' === $show || $x['state'] === $show; } ) );
-		self::head( 'Antispam', 'Shield by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a> checks comments, sign-ups and contact forms. Nothing is deleted straight away: caught messages wait here for 30 days.' );
+		self::head( 'Antispam', 'Retesseo Shield by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a> checks comments, sign-ups and contact forms. Nothing is deleted straight away: caught messages wait here for 30 days.' );
 		if ( ! SSS_Antispam::takes_over() ) {
 			echo '<div class="notice notice-warning"><p>Another plugin handles antispam on this site, so Shield’s antispam is waiting.</p></div>';
 		}

@@ -1,5 +1,5 @@
 /**
- * SimplyServices Shield: cookie consent in the browser.
+ * Retesseo Shield: cookie consent in the browser.
  * Code by JustSimplyDnaie (https://dnaie.com).
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -232,7 +232,7 @@
 			'<div class="sss__b"><button type="button" class="sss-btn" data-sss-do="save">' + esc(T.save) + '</button>' +
 			'<button type="button" class="sss-btn sss-btn--ghost" data-sss-do="all">' + esc(T.accept) + '</button>' +
 			'<button type="button" class="sss-btn sss-btn--ghost" data-sss-do="none">' + esc(T.reject) + '</button></div>' +
-			'<p class="sss-credit">Shield by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a></p></div>';
+			'<p class="sss-credit">Retesseo Shield by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a></p></div>';
 		doc.body.appendChild(prefs);
 		paint();
 		root.classList.add('sss-open');

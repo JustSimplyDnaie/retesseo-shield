@@ -1,4 +1,8 @@
-# SimplyServices Shield
+# Retesseo Shield
+
+**Retesseo Shield — made by [JustSimplyDnaie](https://dnaie.com) for [Retesseo](https://retesseo.com).**
+
+Retesseo Shield *shields* your WordPress site from spam — and helps *shield* you from the cookie-law and GDPR kind of trouble, with consent that's asked properly and logged, so you can show it was. (Not legal advice.)
 
 Antispam, cookie consent, policies, hardening and speed for WordPress, in one small plugin with no external service.
 
@@ -8,7 +12,7 @@ Antispam, cookie consent, policies, hardening and speed for WordPress, in one sm
 - **Hardening**: user names stay private, and XML-RPC can be off, limited or on.
 - **Speed**: WebP copies of uploads, cache-busting of theme files by file time, a "Clear caches" button, no emoji script, and HubSpot/Clarity loaded after the first interaction.
 
-Version 2026.12.5 · Licence GPL-2.0-or-later · Code by [JustSimplyDnaie](https://dnaie.com)
+Version 2026.12.6 · Licence GPL-2.0-or-later · Made by [JustSimplyDnaie](https://dnaie.com) for [Retesseo](https://retesseo.com)
 
 ## Requirements
 
@@ -19,9 +23,9 @@ Version 2026.12.5 · Licence GPL-2.0-or-later · Code by [JustSimplyDnaie](https
 
 ## Install
 
-1. Download the release zip, or clone this repository into `wp-content/plugins/simplyservices-shield`.
-2. Activate **SimplyServices Shield** in Plugins. You can also run `wp plugin install simplyservices-shield.zip --activate`.
-3. Open **Shield** in the admin menu. Antispam, hardening, theme cache-busting and "no emoji script" are on by default. Cookie consent, delayed trackers and WebP copies are off until you switch them on.
+1. Download the release zip, or clone this repository into `wp-content/plugins/retesseo-shield`.
+2. Activate **Retesseo Shield** in Plugins. You can also run `wp plugin install retesseo-shield.zip --activate`.
+3. Open **Retesseo Shield** in the admin menu. Antispam, hardening, theme cache-busting and "no emoji script" are on by default. Cookie consent, delayed trackers and WebP copies are off until you switch them on.
 
 ## What each part does
 
@@ -111,11 +115,15 @@ wp shield import-surecookie                              # copy SureCookie's con
 
 | | |
 | --- | --- |
-| ![Cookie banner, with a held map](screenshots/1-banner.png) | ![Cookie preferences](screenshots/2-preferences.png) |
-| ![Overview](screenshots/3-overview.png) | ![Antispam: spam folder and settings](screenshots/4-antispam.png) |
-| ![Cookies and consent settings](screenshots/5-cookies.png) | ![Consent log](screenshots/6-consent-log.png) |
-| ![Policies](screenshots/7-policies.png) | ![Hardening](screenshots/8-hardening.png) |
-| ![Speed](screenshots/9-speed.png) | |
+| ![Retesseo Shield: cookie banner, with a held map](screenshots/1-banner.png) | ![Retesseo Shield: cookie preferences](screenshots/2-preferences.png) |
+| ![Retesseo Shield: overview](screenshots/3-overview.png) | ![Retesseo Shield: antispam, spam folder and settings](screenshots/4-antispam.png) |
+| ![Retesseo Shield: cookies and consent settings](screenshots/5-cookies.png) | ![Retesseo Shield: consent log](screenshots/6-consent-log.png) |
+| ![Retesseo Shield: policies](screenshots/7-policies.png) | ![Retesseo Shield: hardening](screenshots/8-hardening.png) |
+| ![Retesseo Shield: speed](screenshots/9-speed.png) | |
+
+## Credits
+
+Retesseo Shield — made by JustSimplyDnaie (https://dnaie.com) for Retesseo (https://retesseo.com).
 
 ## Licence
 
