@@ -4,7 +4,7 @@ Tags: antispam, cookie consent, gdpr, consent log, webp
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2026.12.6
+Stable tag: 2026.12.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,7 @@ Shield covers five things a small site usually needs five plugins for. It sends 
 
 = Cookie consent and consent log =
 * Holds back known trackers until the visitor agrees: Google Tag Manager / Analytics / Ads, Microsoft Clarity, Jetpack Stats, Hotjar, the Meta, TikTok, LinkedIn, Pinterest and Snapchat pixels, HubSpot, and your own patterns.
+* The Microsoft Clarity plugin's server-side event collection only runs for visitors who accepted analytics.
 * Embedded maps and videos show a "Show map / Show video" placeholder in the same frame until allowed.
 * Equal "Accept all" and "Reject all" buttons, plus choices per category. Follows the site's light or dark mode. Three positions, or an embeds-only mode with no banner.
 * Google Consent Mode v2, Global Privacy Control, and WooCommerce order attribution only with marketing consent.
@@ -73,7 +74,7 @@ Imagick with WebP support, or GD with imagewebp().
 
 == Changelog ==
 
-= 2026.12.6 =
+= 2026.12.7 =
 * First public release.
 
 == No warranty ==

@@ -12,7 +12,7 @@ Antispam, cookie consent, policies, hardening and speed for WordPress, in one sm
 - **Hardening**: user names stay private, and XML-RPC can be off, limited or on.
 - **Speed**: WebP copies of uploads, cache-busting of theme files by file time, a "Clear caches" button, no emoji script, and HubSpot/Clarity loaded after the first interaction.
 
-Version 2026.12.6 · Licence GPL-2.0-or-later · Made by [JustSimplyDnaie](https://dnaie.com) for [Retesseo](https://retesseo.com)
+Version 2026.12.7 · Licence GPL-2.0-or-later · Made by [JustSimplyDnaie](https://dnaie.com) for [Retesseo](https://retesseo.com)
 
 ## Requirements
 
@@ -45,6 +45,7 @@ Version 2026.12.6 · Licence GPL-2.0-or-later · Made by [JustSimplyDnaie](https
 
 - The page's HTML is scanned on its way out:
   - Scripts from known services become `type="text/plain"` until their category is allowed. Known services include Google Tag Manager / Analytics / Ads, Microsoft Clarity, Jetpack Stats, Hotjar, the Meta, TikTok, LinkedIn, Pinterest and Snapchat pixels, and HubSpot. You can add your own patterns.
+  - The Microsoft Clarity plugin also sends page events from PHP when a request ends; Shield removes that hook unless the visitor accepted analytics.
   - Embedded Google Maps, YouTube, Vimeo, Instagram, TikTok and Facebook embeds get a "Show map / Show video" placeholder inside the same frame, so the layout doesn't move.
 - **Banner**: equal "Accept all" and "Reject all" buttons, plus "Choose" for each category (functional, analytics, marketing). It follows the site's light or dark mode. It can be a corner box, a bottom bar or a centred box. There is also an embeds-only mode with no banner.
 - **Signals**: Google Consent Mode v2 defaults and updates, Global Privacy Control, and WooCommerce order attribution only with marketing consent.

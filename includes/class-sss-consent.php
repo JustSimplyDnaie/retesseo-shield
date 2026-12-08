@@ -86,6 +86,32 @@ final class SSS_Consent {
 		add_action( 'wp_head', array( __CLASS__, 'head' ), 0 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 1 );
 		add_filter( 'wc_order_attribution_allow_tracking', array( __CLASS__, 'wc_attribution' ) );
+		add_action( 'plugins_loaded', array( __CLASS__, 'gate_server_side' ), 99 );
+	}
+
+	/**
+	 * True when the visitor's sss_consent cookie (current policy revision) allows this category.
+	 * Same rule as the browser side: a cookie from an older revision counts as no choice.
+	 */
+	public static function granted( $cat ) {
+		if ( empty( $_COOKIE[ self::COOKIE ] ) || ! is_string( $_COOKIE[ self::COOKIE ] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			return false;
+		}
+		$s = json_decode( wp_unslash( $_COOKIE[ self::COOKIE ] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( ! is_array( $s ) || ! isset( $s['rev'] ) || (int) $s['rev'] !== (int) SSS_Settings::get( 'consent' )['revision'] ) {
+			return false;
+		}
+		return ! empty( $s['c'] ) && is_array( $s['c'] ) && ! empty( $s['c'][ $cat ] );
+	}
+
+	/**
+	 * Server-side trackers: the Microsoft Clarity plugin sends page events from PHP on shutdown
+	 * (clarity_collect_event). Only let it run with analytics consent.
+	 */
+	public static function gate_server_side() {
+		if ( function_exists( 'clarity_collect_event' ) && ! self::granted( 'analytics' ) ) {
+			remove_action( 'shutdown', 'clarity_collect_event' );
+		}
 	}
 
 	/** Public front-end pages only: not admin, sign-in, REST, feeds or editors (filter: sss_consent_applies). */
