@@ -12,7 +12,7 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 global $wpdb;
-foreach ( array( 'sss_settings', 'sss_db_version', 'sss_seen', 'sss_migrated', 'sss_cache_stamp', 'sss_cache_cleared', 'sss_images_batch', 'sss_spam_held', 'sss_spam_out', 'sss_spam_fields' ) as $sss_option ) {
+foreach ( array( 'sss_settings', 'sss_db_version', 'sss_seen', 'sss_migrated', 'sss_cache_stamp', 'sss_cache_cleared', 'sss_images_batch', 'sss_turnstile_secret', 'sss_turnstile_log', 'sss_turnstile_stats', 'sss_spam_held', 'sss_spam_out', 'sss_spam_fields' ) as $sss_option ) {
 	delete_option( $sss_option );
 }
 foreach ( array( 'sss_spam_rules', 'sss_spam_stats', 'sss_spam_off' ) as $sss_option ) {

@@ -85,7 +85,7 @@ final class SSS_Policies {
 
 	public static function bump( $why ) {
 		$c = SSS_Settings::get( 'consent' );
-		SSS_Settings::patch( 'consent', array( 'revision' => (int) $c['revision'] + 1, 'revised_at' => time(), 'revised_why' => $why ) );
+		SSS_Settings::patch( 'consent', array( 'revision' => (int) $c['revision'] + 1, 'revised_at' => time(), 'revised_why' => $why, 'ask_after' => time() ) );
 	}
 
 	public static function make_cookie_page() {
@@ -94,6 +94,7 @@ final class SSS_Policies {
 		}
 		$content = "<!-- wp:paragraph -->\n<p>This page explains the cookies and similar browser storage this website uses. Our <a href=\"" . esc_url( get_privacy_policy_url() ) . "\">privacy policy</a> explains how we use personal information.</p>\n<!-- /wp:paragraph -->\n\n"
 			. "<!-- wp:shortcode -->\n[sss_cookie_table]\n<!-- /wp:shortcode -->\n\n"
+			. ( SSS_Turnstile::on() ? "<!-- wp:paragraph -->\n<p>Forms such as sign-in, sign-up and contact forms use Cloudflare Turnstile (security, bot check). It is strictly necessary to keep the site safe, so it doesn’t ask for consent; it sets no tracking cookies on this site.</p>\n<!-- /wp:paragraph -->\n\n" : '' )
 			. "<!-- wp:heading -->\n<h2>Changing your mind</h2>\n<!-- /wp:heading -->\n\n"
 			. "<!-- wp:paragraph -->\n<p>You can change your choices at any time:</p>\n<!-- /wp:paragraph -->\n\n"
 			. "<!-- wp:shortcode -->\n[sss_cookie_settings]\n<!-- /wp:shortcode -->\n\n"

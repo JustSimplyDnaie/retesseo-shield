@@ -2,7 +2,7 @@
 /**
  * Retesseo Shield WP-CLI commands (the command stays `wp shield`).
  *
- * WP-CLI: wp shield status | wp shield set <spam|consent|policies|hardening|speed> < json | wp shield import-surecookie | wp shield reask
+ * WP-CLI: wp shield status | wp shield set <spam|consent|policies|hardening|speed|turnstile> < json | wp shield import-surecookie | wp shield reask
  *         wp shield clear-caches | wp shield images <build|status|clean> [--force] [--quality=82]
  *
  * Code by JustSimplyDnaie (https://dnaie.com).
@@ -32,6 +32,7 @@ final class SSS_CLI {
 					'policy_urls' => SSS_Policies::urls(),
 					'hardening'   => SSS_Settings::get( 'hardening' ) + array( 'xmlrpc_now' => SSS_Hardening::xmlrpc_mode() ),
 					'speed'       => SSS_Settings::get( 'speed' ) + array( 'stamp' => (int) get_option( SSS_Speed::STAMP, 0 ), 'cleared' => get_option( SSS_Speed::CLEARED ), 'old_plugins' => array_keys( array_filter( array( 'clear-cache-for-widgets' => function_exists( 'ccfm_show_src_version' ) ) ) ) ),
+					'turnstile'   => SSS_Settings::get( 'turnstile' ) + array( 'secret_set' => '' !== SSS_Turnstile::secret(), 'working' => SSS_Turnstile::on(), 'totals30' => SSS_Turnstile::totals() ),
 					'migrated'    => get_option( 'sss_migrated' ),
 				),
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
@@ -43,16 +44,22 @@ final class SSS_CLI {
 	 * Merge JSON from stdin into one part of the settings.
 	 *
 	 * <part>
-	 * : spam, consent, policies, hardening or speed
+	 * : spam, consent, policies, hardening, speed or turnstile
+	 *
+	 * For turnstile, a "secret" key in the JSON is stored apart from the settings and never printed.
 	 */
 	public function set( $args ) {
 		$part = $args[0] ?? '';
-		if ( ! in_array( $part, array( 'spam', 'consent', 'policies', 'hardening', 'speed' ), true ) ) {
-			WP_CLI::error( 'Part must be spam, consent, policies, hardening or speed.' );
+		if ( ! in_array( $part, array( 'spam', 'consent', 'policies', 'hardening', 'speed', 'turnstile' ), true ) ) {
+			WP_CLI::error( 'Part must be spam, consent, policies, hardening, speed or turnstile.' );
 		}
 		$j = json_decode( (string) file_get_contents( 'php://stdin' ), true );
 		if ( ! is_array( $j ) ) {
 			WP_CLI::error( 'Send a JSON object on stdin.' );
+		}
+		if ( 'turnstile' === $part && array_key_exists( 'secret', $j ) ) {
+			SSS_Turnstile::set_secret( (string) $j['secret'] );
+			unset( $j['secret'] );
 		}
 		SSS_Settings::patch( $part, $j );
 		WP_CLI::success( $part . ' updated.' );
@@ -100,4 +107,4 @@ final class SSS_CLI {
 	}
 }
 
-WP_CLI::add_command( 'shield', 'SSS_CLI', array( 'shortdesc' => 'Retesseo Shield: antispam, cookie consent, policies, hardening and speed.' ) );
+WP_CLI::add_command( 'shield', 'SSS_CLI', array( 'shortdesc' => 'Retesseo Shield: antispam, cookie consent, policies, hardening, speed and Turnstile.' ) );

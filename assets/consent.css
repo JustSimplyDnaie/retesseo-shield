@@ -61,3 +61,9 @@ html.sss-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .sss-sw span, .sss-sw span::after { transition: none; } }
 @media print { .sss, .sss-modal, #sss-float { display: none !important; } }
+/* Subtle tint (setting "tint", on by default): a small green dot on "Accept all" and a red one on "Reject all",
+   same size and strength, with a light ring so it reads on the filled button in light and dark. Buttons stay equal. */
+.sss--tint .sss-btn[data-sss-do="all"]::before, .sss--tint .sss-btn[data-sss-do="none"]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 8px 1px 0; vertical-align: middle; box-shadow: 0 0 0 2px rgb(255 255 255 / .75); }
+.sss--tint .sss-btn[data-sss-do="all"]::before { background: #2f9e5b; }
+.sss--tint .sss-btn[data-sss-do="none"]::before { background: #d6453d; }
+.sss[data-sss-theme="dark"].sss--tint .sss-btn[data-sss-do="all"]::before, .sss[data-sss-theme="dark"].sss--tint .sss-btn[data-sss-do="none"]::before { box-shadow: 0 0 0 2px rgb(12 18 15 / .55); }

@@ -40,6 +40,7 @@ final class SSS_Admin {
 		add_submenu_page( 'sss', 'Policies', 'Policies', self::CAP, 'sss-policies', array( __CLASS__, 'page_policies' ) );
 		add_submenu_page( 'sss', 'Hardening', 'Hardening', self::CAP, 'sss-hardening', array( __CLASS__, 'page_hardening' ) );
 		add_submenu_page( 'sss', 'Speed', 'Speed', self::CAP, 'sss-speed', array( __CLASS__, 'page_speed' ) );
+		add_submenu_page( 'sss', 'Turnstile', 'Turnstile', self::CAP, 'sss-turnstile', array( __CLASS__, 'page_turnstile' ) );
 	}
 
 	public static function css( $hook ) {
@@ -103,6 +104,8 @@ final class SSS_Admin {
 		$hd            = SSS_Settings::get( 'hardening' );
 		$sp            = SSS_Settings::get( 'speed' );
 		$xm            = SSS_Hardening::xmlrpc_mode();
+		$ts            = SSS_Settings::get( 'turnstile' );
+		$tt            = SSS_Turnstile::totals();
 		$on            = array_keys( array_filter( array( 'theme files by file time' => $sp['bust'], 'no emoji script' => $sp['emoji'], 'trackers after first interaction' => $sp['delay'], 'WebP images' => $sp['webp'] ) ) );
 		self::head( 'Retesseo Shield', 'Antispam, cookie consent, policies, hardening and speed for this site.' );
 		echo '<div class="sss-cards">';
@@ -123,6 +126,12 @@ final class SSS_Admin {
 			esc_html( $on ? ucfirst( implode( ', ', $on ) ) : 'Nothing switched on' ),
 			esc_url( admin_url( 'admin.php?page=sss-speed' ) ),
 			esc_url( SSS_Speed::clear_url( admin_url( 'admin.php?page=sss' ) ) )
+		);
+		printf(
+			'<div class="sss-card"><small>Turnstile bot check</small><b style="font-size:18px">%s</b><small>%s<br><a href="%s">Turnstile settings</a></small></div>',
+			SSS_Turnstile::on() ? 'On' : 'Off',
+			esc_html( SSS_Turnstile::on() ? sprintf( '%d of %d forms · last 30 days: %d passed, %d refused', count( array_filter( (array) $ts['forms'] ) ), count( SSS_Turnstile::forms() ), $tt['passed'], $tt['refused'] ) : ( $ts['enabled'] ? 'Needs both keys' : 'No bot check on forms' ) ),
+			esc_url( admin_url( 'admin.php?page=sss-turnstile' ) )
 		);
 		echo '</div>';
 		echo '<div class="sss-box"><h2>Spam, last 30 days</h2>';
@@ -265,14 +274,16 @@ final class SSS_Admin {
 			printf( '<option value="%s"%s>%s</option>', esc_attr( $k ), selected( $c['position'], $k, false ), esc_html( $l ) );
 		}
 		echo '</select></label> &nbsp; <label>Button colour <input type="text" name="accent" value="' . esc_attr( $c['accent'] ) . '" placeholder="#1f6f50" style="width:100px"></label><br><br>';
+		self::check( 'tint', $c['tint'], 'A small green dot on “Accept all” and a red one on “Reject all” (same size and strength; the buttons stay equal). Untick for plain buttons.' );
 		self::check( 'footer_link', $c['footer_link'], '“Cookie settings” next to the privacy link in the footer (also: any element with <code>data-cookie-settings</code>, a link to <code>#cookie-settings</code>, or the <code>[sss_cookie_settings]</code> shortcode)' );
 		self::check( 'floating', $c['floating'], 'Always show a small cookie button in the corner (it appears anyway when there’s no footer link)' );
 		echo '</td></tr><tr><th>Rules</th><td>';
 		printf( '<label>Remember choices for <input type="number" name="duration" min="30" max="395" value="%d" style="width:80px"> days</label><br>', (int) $c['duration'] );
 		printf( '<label>Keep consent records for <input type="number" name="keep_days" min="30" max="3650" value="%d" style="width:80px"> days</label><br>', (int) $c['keep_days'] );
 		self::check( 'log', $c['log'], 'Keep a consent log (random ID, choice, time, shortened IP address, country)' );
-		self::check( 'reconsent', $c['reconsent'], 'Ask everyone again when the privacy or cookie policy page is changed' );
-		self::check( 'gpc', $c['gpc'], 'Respect Global Privacy Control (tell visitors who send it that marketing stays off)' );
+		self::check( 'gpc', $c['gpc'], 'Respect Global Privacy Control: visitors whose browser sends it get optional cookies off without a banner (recorded in the log)' );
+		printf( '<label>Share choices across <input type="text" name="family" value="%s" placeholder="example.com" style="width:160px"></label>', esc_attr( $c['family'] ) );
+		echo '<p class="description">Only for sites one organisation runs on the same domain: one choice then covers this domain and its subdomains, and signed-in people’s choice follows their account (when the sign-in plugin supports it). Leave empty for a site of its own. People are asked again only after 12 months, when a new kind of cookie or a new service in an accepted kind is added, or with “Ask everyone again”; policy wording changes don’t ask again.</p>';
 		self::check( 'gcm', $c['gcm'], 'Send Google Consent Mode v2 signals' );
 		echo '</td></tr></table></div>';
 		echo '<div class="sss-box"><h2>Services</h2><p>Found on this site’s pages in the last 90 days are ticked as “found”. Untick “hold back” only for something you’re sure doesn’t need consent.</p><table class="widefat striped"><thead><tr><th>Service</th><th>Category</th><th>Found</th><th>Hold back</th></tr></thead><tbody>';
@@ -500,11 +511,74 @@ final class SSS_Admin {
 		exit;
 	}
 
+	/* ---------- Turnstile ---------- */
+
+	public static function page_turnstile() {
+		$t   = SSS_Settings::get( 'turnstile' );
+		$has = '' !== SSS_Turnstile::secret();
+		$pr  = SSS_Turnstile::present();
+		$tt  = SSS_Turnstile::totals();
+		self::head( 'Turnstile', 'Cloudflare Turnstile checks that a person, not a bot, is sending a form. It adds to the antispam; it doesn’t replace it.' );
+		if ( $t['enabled'] && ! SSS_Turnstile::on() ) {
+			echo '<div class="notice notice-warning"><p>Switched on, but not working yet: it needs both the site key and the secret key.</p></div>';
+		}
+		self::form_open( 'turnstile' );
+		echo '<div class="sss-box"><table class="form-table sss-form"><tr><th>Bot check</th><td>';
+		self::check( 'enabled', $t['enabled'], 'Ask for Cloudflare Turnstile on the forms below' );
+		echo '<p class="description">The Turnstile script only loads on pages that show one of these forms. It is a security service, so it needs no cookie consent; it is listed as strictly necessary in the cookie table.</p></td></tr>';
+		echo '<tr><th><label for="sss-ts-key">Site key</label></th><td><input id="sss-ts-key" class="regular-text code" name="site_key" value="' . esc_attr( $t['site_key'] ) . '" autocomplete="off"></td></tr>';
+		echo '<tr><th><label for="sss-ts-secret">Secret key</label></th><td><input id="sss-ts-secret" class="regular-text code" type="password" name="secret" value="" autocomplete="new-password" placeholder="' . esc_attr( $has ? 'Saved (leave empty to keep it)' : 'Not set' ) . '">';
+		if ( $has ) {
+			echo '<br>';
+			self::check( 'secret_clear', 0, 'Remove the saved secret key' );
+		}
+		echo '<p class="description">Both keys come from Cloudflare (Turnstile → widget). The secret key is kept on this server and never shown again.</p></td></tr>';
+		echo '<tr><th>Mode</th><td>';
+		$modes = array(
+			'managed'         => 'Managed: Cloudflare decides; most people just see a tick, a few get a checkbox (recommended)',
+			'non-interactive' => 'Non-interactive: a small box that never asks anything',
+			'invisible'       => 'Invisible: nothing shown unless something needs a look',
+		);
+		foreach ( $modes as $k => $label ) {
+			printf( '<label><input type="radio" name="mode" value="%s"%s> %s</label><br>', esc_attr( $k ), checked( $t['mode'], $k, false ), esc_html( $label ) );
+		}
+		echo '<p class="description">Use the same mode as the widget on Cloudflare.</p></td></tr><tr><th>Forms</th><td>';
+		$note = array(
+			'register'        => $pr['register'] ? '' : 'sign-ups are closed here',
+			'wc_login'        => $pr['wc'] ? '' : 'WooCommerce isn’t active here',
+			'wc_register'     => $pr['wc'] ? '' : 'WooCommerce isn’t active here',
+			'wc_lostpassword' => $pr['wc'] ? '' : 'WooCommerce isn’t active here',
+			'wc_checkout'     => $pr['wc'] ? 'off by default: never stand between someone and paying' : 'WooCommerce isn’t active here',
+			'contact'         => ( $pr['cf7'] || $pr['wpforms'] || $pr['elementor'] ) ? '' : 'none of these is active here',
+		);
+		foreach ( SSS_Turnstile::forms() as $k => $label ) {
+			self::check( 'forms[' . $k . ']', ! empty( $t['forms'][ $k ] ), esc_html( $label ) . ( ! empty( $note[ $k ] ) ? ' <span class="description">(' . esc_html( $note[ $k ] ) . ')</span>' : '' ) );
+		}
+		echo '<p class="description">If Cloudflare can’t be reached, sign-in, comments, contact forms and checkout carry on (and it is logged below), so nobody is locked out; sign-up and lost password wait until it can. Never asked: the REST API, XML-RPC, app passwords, WP-CLI and scheduled jobs.</p></td></tr>';
+		echo '<tr><th><label for="sss-ts-allow">Always allow</label></th><td><textarea id="sss-ts-allow" name="allow" rows="3" class="large-text code" placeholder="203.0.113.7&#10;2001:db8::/48">' . esc_textarea( $t['allow'] ) . '</textarea><p class="description">Optional: addresses or ranges that skip the check (one per line).</p></td></tr>';
+		echo '</table></div>';
+		submit_button( 'Save Turnstile settings' );
+		echo '</form>';
+		printf( '<div class="sss-box"><h2>Last 30 days</h2><p>%d passed · %d refused · %d let through because Cloudflare couldn’t be reached</p>', (int) $tt['passed'], (int) $tt['refused'], (int) $tt['open'] );
+		$rows = array_slice( SSS_Turnstile::recent(), 0, 25 );
+		if ( $rows ) {
+			echo '<table class="widefat striped"><thead><tr><th>When</th><th>Form</th><th>Result</th><th>Why</th><th>IP (shortened)</th></tr></thead><tbody>';
+			foreach ( $rows as $r ) {
+				printf( '<tr><td>%s ago</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>', esc_html( human_time_diff( (int) $r['t'] ) ), esc_html( $r['form'] ), $r['ok'] ? 'let through' : 'refused', esc_html( $r['why'] . ( $r['codes'] ? ' (' . implode( ', ', $r['codes'] ) . ')' : '' ) ), esc_html( $r['ip'] ) );
+			}
+			echo '</tbody></table>';
+		} else {
+			echo '<p><em>Nothing refused yet.</em></p>';
+		}
+		echo '</div>';
+		self::foot();
+	}
+
 	/* ---------- saving ---------- */
 
 	public static function save() {
 		$part = sanitize_key( wp_unslash( $_POST['part'] ?? '' ) );
-		if ( ! current_user_can( self::CAP ) || ! in_array( $part, array( 'spam', 'consent', 'policies', 'hardening', 'speed' ), true ) || ! check_admin_referer( 'sss_save_' . $part ) ) {
+		if ( ! current_user_can( self::CAP ) || ! in_array( $part, array( 'spam', 'consent', 'policies', 'hardening', 'speed', 'turnstile' ), true ) || ! check_admin_referer( 'sss_save_' . $part ) ) {
 			wp_die( 'Sorry, you are not allowed to do that.', 403 );
 		}
 		$in  = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security
@@ -551,7 +625,8 @@ final class SSS_Admin {
 					'duration'     => max( 30, min( 395, (int) ( $in['duration'] ?? 365 ) ) ),
 					'keep_days'    => max( 30, min( 3650, (int) ( $in['keep_days'] ?? 730 ) ) ),
 					'log'          => $b( 'log' ),
-					'reconsent'    => $b( 'reconsent' ),
+					'tint'         => $b( 'tint' ),
+					'family'       => preg_replace( '/[^a-z0-9.-]/', '', strtolower( trim( (string) ( $in['family'] ?? '' ), ". \t" ) ) ),
 					'gpc'          => $b( 'gpc' ),
 					'gcm'          => $b( 'gcm' ),
 					'off_services' => $off,
@@ -566,6 +641,28 @@ final class SSS_Admin {
 			if ( $cur['webp'] && ! $was ) {
 				SSS_Settings::set( $part, $cur );
 				SSS_Images::schedule_batch(); // Switched on: make the missing copies in the background.
+			}
+		} elseif ( 'turnstile' === $part ) {
+			$url   = 'sss-turnstile';
+			$forms = array();
+			foreach ( array_keys( SSS_Turnstile::forms() ) as $k ) {
+				$forms[ $k ] = empty( $in['forms'][ $k ] ) ? 0 : 1;
+			}
+			$cur = array_merge(
+				$cur,
+				array(
+					'enabled'  => $b( 'enabled' ),
+					'site_key' => preg_replace( '/[^A-Za-z0-9_-]/', '', (string) ( $in['site_key'] ?? '' ) ),
+					'mode'     => in_array( $in['mode'] ?? '', array( 'non-interactive', 'invisible' ), true ) ? $in['mode'] : 'managed',
+					'forms'    => $forms,
+					'allow'    => sanitize_textarea_field( (string) ( $in['allow'] ?? '' ) ),
+				)
+			);
+			$secret = trim( (string) ( $in['secret'] ?? '' ) );
+			if ( '' !== $secret ) {
+				SSS_Turnstile::set_secret( preg_replace( '/[^A-Za-z0-9_.-]/', '', $secret ) );
+			} elseif ( ! empty( $in['secret_clear'] ) ) {
+				SSS_Turnstile::set_secret( '' );
 			}
 		} elseif ( 'hardening' === $part ) {
 			$url = 'sss-hardening';

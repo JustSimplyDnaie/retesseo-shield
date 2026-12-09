@@ -97,11 +97,42 @@ final class SSS_Consent {
 		if ( empty( $_COOKIE[ self::COOKIE ] ) || ! is_string( $_COOKIE[ self::COOKIE ] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			return false;
 		}
-		$s = json_decode( wp_unslash( $_COOKIE[ self::COOKIE ] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( ! is_array( $s ) || ! isset( $s['rev'] ) || (int) $s['rev'] !== (int) SSS_Settings::get( 'consent' )['revision'] ) {
-			return false;
+		$s = self::valid( json_decode( wp_unslash( $_COOKIE[ self::COOKIE ] ), true ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		return $s && ! empty( $s['c'][ $cat ] );
+	}
+
+	/**
+	 * A saved choice that still counts: under 12 months old (the site's lifetime), made after the last
+	 * "Ask everyone again", well formed. Returns it cleaned ({id, t (ms), c, v}) or null.
+	 */
+	public static function valid( $s ) {
+		$c = SSS_Settings::get( 'consent' );
+		if ( ! is_array( $s ) || ! is_array( $s['c'] ?? null ) || ! is_numeric( $s['t'] ?? null ) || ! preg_match( '/^[a-zA-Z0-9-]{8,40}$/', (string) ( $s['id'] ?? '' ) ) ) {
+			return null;
 		}
-		return ! empty( $s['c'] ) && is_array( $s['c'] ) && ! empty( $s['c'][ $cat ] );
+		$t = (float) $s['t'];
+		if ( $t > ( time() + 600 ) * 1000 || $t < ( time() - DAY_IN_SECONDS * max( 1, (int) $c['duration'] ) ) * 1000 || $t < (int) $c['ask_after'] * 1000 ) {
+			return null;
+		}
+		$out = array( 'id' => (string) $s['id'], 't' => (int) $t, 'c' => array(), 'v' => array() );
+		foreach ( SSS_Consent_Log::CATS as $k ) {
+			if ( array_key_exists( $k, $s['c'] ) ) {
+				$out['c'][ $k ] = empty( $s['c'][ $k ] ) ? 0 : 1;
+			}
+		}
+		foreach ( array_slice( (array) ( $s['v'] ?? array() ), 0, 60 ) as $v ) {
+			if ( is_string( $v ) && preg_match( '/^[a-z0-9-]{2,40}$/', $v ) ) {
+				$out['v'][] = $v;
+			}
+		}
+		return $out;
+	}
+
+	/** The parent domain this site shares choices with (setting "family"), if this site is on it. */
+	public static function family() {
+		$f    = strtolower( trim( (string) SSS_Settings::get( 'consent' )['family'], ". \t" ) );
+		$host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		return ( '' !== $f && false !== strpos( $f, '.' ) && ( $host === $f || str_ends_with( $host, '.' . $f ) ) ) ? $f : '';
 	}
 
 	/**
@@ -315,6 +346,19 @@ final class SSS_Consent {
 				'services' => array_values( array_unique( $names ) ),
 			);
 		}
+		$vend = array(); // Services in use per category: a new one in an accepted category is asked about.
+		foreach ( $shown as $cat ) {
+			foreach ( $svc as $k => $v ) {
+				if ( $v['cat'] === $cat && isset( $seen[ $k ] ) && ! in_array( $k, (array) $c['off_services'], true ) && 0 !== strpos( $k, 'custom-' ) ) {
+					$vend[ $cat ][] = $k;
+				}
+			}
+		}
+		$uid  = get_current_user_id();
+		$acct = null; // Signed in on a site that shares choices: the choice saved on the person's account.
+		if ( $uid && self::family() ) {
+			$acct = self::valid( apply_filters( 'sss_account_consent', null, $uid ) );
+		}
 		$cookies = array();
 		foreach ( $svc as $v ) {
 			foreach ( $v['cookies'] as $name ) {
@@ -348,6 +392,13 @@ final class SSS_Consent {
 			'cookies'  => $cookies,
 			'scripts'  => $scripts,
 			'wc'       => class_exists( 'WooCommerce' ),
+			'after'    => (int) $c['ask_after'] * 1000,
+			'domain'   => self::family(),
+			'vend'     => $vend,
+			'tint'     => (bool) $c['tint'],
+			'acct'     => $acct,
+			'nonce'    => $uid ? wp_create_nonce( 'wp_rest' ) : '',
+			'needed'   => SSS_Turnstile::on() ? array( 'Cloudflare Turnstile (security, bot check)' ) : array(),
 		);
 	}
 
@@ -396,12 +447,12 @@ final class SSS_Consent {
 	}
 
 	public static function route_log( WP_REST_Request $r ) {
-		if ( ! SSS_Settings::get( 'consent' )['log'] ) {
-			return rest_ensure_response( array( 'ok' => true, 'logged' => false ) );
-		}
 		$j  = json_decode( (string) $r->get_body(), true );
 		$j  = is_array( $j ) ? $j : array();
 		$id = is_string( $j['id'] ?? null ) ? $j['id'] : '';
+		if ( ! SSS_Settings::get( 'consent' )['log'] && empty( $j['push'] ) ) {
+			return rest_ensure_response( array( 'ok' => true, 'logged' => false ) );
+		}
 		if ( ! preg_match( '/^[a-zA-Z0-9-]{8,40}$/', $id ) ) {
 			return new WP_Error( 'sss_bad', 'Bad consent id', array( 'status' => 400 ) );
 		}
@@ -417,8 +468,18 @@ final class SSS_Consent {
 		foreach ( SSS_Consent_Log::CATS as $cat ) {
 			$yes[ $cat ] = ! empty( $c[ $cat ] );
 		}
-		$src  = in_array( $j['source'] ?? '', array( 'banner', 'preferences', 'embed', 'carried-over', 'gpc' ), true ) ? $j['source'] : 'banner';
+		$src  = in_array( $j['source'] ?? '', array( 'banner', 'preferences', 'embed', 'carried-over', 'gpc', 'account', 'family' ), true ) ? $j['source'] : 'banner';
+		$uid  = get_current_user_id(); // Only with the REST nonce (signed-in pages send it).
+		if ( $uid && ! empty( $j['push'] ) && self::family() ) {
+			$st = self::valid( array( 'id' => $id, 't' => $j['t'] ?? 0, 'c' => $c, 'v' => $j['v'] ?? array() ) );
+			if ( $st ) {
+				do_action( 'sss_account_consent_save', $uid, $st ); // Hubs / site-management plugins keep it on the account.
+			}
+		}
 		$page = is_string( $j['page'] ?? null ) ? (string) wp_parse_url( $j['page'], PHP_URL_PATH ) : '';
+		if ( ! SSS_Settings::get( 'consent' )['log'] ) {
+			return rest_ensure_response( array( 'ok' => true, 'logged' => false ) );
+		}
 		SSS_Consent_Log::add(
 			array(
 				'id'       => $id,
@@ -428,7 +489,7 @@ final class SSS_Consent {
 				'source'   => $src,
 				'gpc'      => ! empty( $j['gpc'] ),
 				'page'     => sanitize_text_field( $page ),
-				'user_id'  => 0,
+				'user_id'  => $uid,
 			)
 		);
 		$res = rest_ensure_response( array( 'ok' => true ) );
@@ -451,7 +512,10 @@ final class SSS_Consent {
 		$out   = '<div class="sss-cookie-table">';
 		$out  .= '<h3>' . esc_html__( 'Strictly necessary', 'retesseo-shield' ) . '</h3><p>These make the site work and keep it secure, so they don’t need your consent.</p>';
 		$out  .= '<table><thead><tr><th>Name</th><th>What it does</th><th>How long</th></tr></thead><tbody>';
-		$out  .= '<tr><td>' . esc_html( self::COOKIE ) . '</td><td>Remembers your cookie choices on this site</td><td>' . (int) $c['duration'] . ' days</td></tr>';
+		$out  .= '<tr><td>' . esc_html( self::COOKIE ) . '</td><td>' . esc_html( self::family() ? 'Remembers your cookie choices on this site and the other sites on ' . self::family() . ' (signed in: on your account too, so you aren’t asked again on our other sites)' : 'Remembers your cookie choices on this site' ) . '</td><td>' . (int) $c['duration'] . ' days</td></tr>';
+		if ( SSS_Turnstile::on() ) {
+			$out .= '<tr><td>Cloudflare Turnstile (security, bot check)</td><td>Checks that a person, not a bot, is sending forms such as sign-in, sign-up, comments and contact forms. Runs only on pages with those forms; Cloudflare processes your IP address and browser signals for this, and sets no tracking cookies on this site. <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener">Cloudflare’s Turnstile privacy notice</a></td><td>While the form is open</td></tr>';
+		}
 		$out  .= '</tbody></table>';
 		foreach ( self::shown() as $cat ) {
 			$rows = '';

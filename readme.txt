@@ -4,7 +4,7 @@ Tags: antispam, cookie consent, gdpr, consent log, webp
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2026.12.7
+Stable tag: 2026.12.9
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,7 +74,7 @@ Imagick with WebP support, or GD with imagewebp().
 
 == Changelog ==
 
-= 2026.12.7 =
+= 2026.12.9 =
 * First public release.
 
 == No warranty ==

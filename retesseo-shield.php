@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Retesseo Shield - Antispam, privacy and cookies
  * Plugin URI:        https://github.com/JustSimplyDnaie/retesseo-shield
- * Description:       Spam protection for comments, sign-ups and forms (signed time stamp, hidden field and scored rules), a cookie consent manager that holds back trackers and embeds until visitors agree (with a consent log), one place for the site's privacy and cookie policies, hardening (private user names, XML-RPC off or limited) and speed (theme files refreshed by file time, Clear caches, WebP images, no emoji script, trackers started after the first interaction). Made by JustSimplyDnaie for Retesseo.
- * Version:           2026.12.7
+ * Description:       Spam protection for comments, sign-ups and forms (signed time stamp, hidden field and scored rules), a cookie consent manager that holds back trackers and embeds until visitors agree (with a consent log), one place for the site's privacy and cookie policies, hardening (private user names, XML-RPC off or limited), speed (theme files refreshed by file time, Clear caches, WebP images, no emoji script, trackers started after the first interaction) and Cloudflare Turnstile bot checks on sign-in, sign-up, comment and contact forms. Made by JustSimplyDnaie for Retesseo.
+ * Version:           2026.12.9
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            JustSimplyDnaie
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SSS_VERSION', '2026.12.7' );
+define( 'SSS_VERSION', '2026.12.9' );
 define( 'SSS_FILE', __FILE__ );
 define( 'SSS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SSS_URL', plugin_dir_url( __FILE__ ) );
@@ -34,6 +34,7 @@ require_once SSS_DIR . 'includes/class-sss-policies.php';
 require_once SSS_DIR . 'includes/class-sss-hardening.php';
 require_once SSS_DIR . 'includes/class-sss-speed.php';
 require_once SSS_DIR . 'includes/class-sss-images.php';
+require_once SSS_DIR . 'includes/class-sss-turnstile.php';
 require_once SSS_DIR . 'includes/class-sss-admin.php';
 
 register_activation_hook( __FILE__, array( 'SSS_Settings', 'activate' ) );
@@ -47,6 +48,7 @@ add_action( 'plugins_loaded', array( 'SSS_Policies', 'init' ), 20 );
 add_action( 'plugins_loaded', array( 'SSS_Hardening', 'init' ), 20 );
 add_action( 'plugins_loaded', array( 'SSS_Speed', 'init' ), 20 );
 add_action( 'plugins_loaded', array( 'SSS_Images', 'init' ), 20 );
+add_action( 'plugins_loaded', array( 'SSS_Turnstile', 'init' ), 20 );
 add_action( 'plugins_loaded', array( 'SSS_Admin', 'init' ), 20 );
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
