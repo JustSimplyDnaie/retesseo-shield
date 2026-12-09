@@ -256,7 +256,7 @@
 			'<div class="sss__b"><button type="button" class="sss-btn" data-sss-do="save">' + esc(T.save) + '</button>' +
 			'<button type="button" class="sss-btn sss-btn--ghost" data-sss-do="all">' + esc(T.accept) + '</button>' +
 			'<button type="button" class="sss-btn sss-btn--ghost" data-sss-do="none">' + esc(T.reject) + '</button></div>' +
-			'<p class="sss-credit">Retesseo Shield by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a></p></div>';
+			'<p class="sss-credit">Retesseo Shield · maintained by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a></p></div>';
 		doc.body.appendChild(prefs);
 		paint();
 		root.classList.add('sss-open');

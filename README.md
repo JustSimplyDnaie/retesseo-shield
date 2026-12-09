@@ -1,6 +1,6 @@
 # Retesseo Shield
 
-**Retesseo Shield — made by [JustSimplyDnaie](https://dnaie.com) for [Retesseo](https://retesseo.com).**
+**Retesseo Shield — a [Retesseo](https://retesseo.com) project, open source, maintained by [JustSimplyDnaie](https://dnaie.com).**
 
 Retesseo Shield *shields* your WordPress site from spam — and helps *shield* you from the cookie-law and GDPR kind of trouble, with consent that's asked properly and logged, so you can show it was. (Not legal advice.)
 
@@ -12,7 +12,7 @@ Antispam, cookie consent, policies, hardening and speed for WordPress, in one sm
 - **Hardening**: user names stay private, and XML-RPC can be off, limited or on.
 - **Speed**: WebP copies of uploads, cache-busting of theme files by file time, a "Clear caches" button, no emoji script, and HubSpot/Clarity loaded after the first interaction.
 
-Version 2026.12.9 · Licence GPL-2.0-or-later · Made by [JustSimplyDnaie](https://dnaie.com) for [Retesseo](https://retesseo.com)
+Version 2026.12.11 · Licence GPL-2.0-or-later · A [Retesseo](https://retesseo.com) project · Maintained by [JustSimplyDnaie](https://dnaie.com)
 
 ## Requirements
 
@@ -124,7 +124,7 @@ wp shield import-surecookie                              # copy SureCookie's con
 
 ## Credits
 
-Retesseo Shield — made by JustSimplyDnaie (https://dnaie.com) for Retesseo (https://retesseo.com).
+Retesseo Shield — a Retesseo project (https://retesseo.com), open source, maintained by JustSimplyDnaie (https://dnaie.com).
 
 ## Licence
 

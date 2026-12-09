@@ -4,7 +4,7 @@ Tags: antispam, cookie consent, gdpr, consent log, webp
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2026.12.9
+Stable tag: 2026.12.11
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-Retesseo Shield — made by JustSimplyDnaie (https://dnaie.com) for Retesseo (https://retesseo.com).
+Retesseo Shield — a Retesseo project (https://retesseo.com), open source, maintained by JustSimplyDnaie (https://dnaie.com).
 
 Retesseo Shield *shields* your WordPress site from spam — and helps *shield* you from the cookie-law and GDPR kind of trouble, with consent that's asked properly and logged, so you can show it was. Not legal advice.
 
@@ -74,7 +74,7 @@ Imagick with WebP support, or GD with imagewebp().
 
 == Changelog ==
 
-= 2026.12.9 =
+= 2026.12.11 =
 * First public release.
 
 == No warranty ==

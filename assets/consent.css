@@ -61,9 +61,11 @@ html.sss-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .sss-sw span, .sss-sw span::after { transition: none; } }
 @media print { .sss, .sss-modal, #sss-float { display: none !important; } }
-/* Subtle tint (setting "tint", on by default): a small green dot on "Accept all" and a red one on "Reject all",
-   same size and strength, with a light ring so it reads on the filled button in light and dark. Buttons stay equal. */
-.sss--tint .sss-btn[data-sss-do="all"]::before, .sss--tint .sss-btn[data-sss-do="none"]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 8px 1px 0; vertical-align: middle; box-shadow: 0 0 0 2px rgb(255 255 255 / .75); }
-.sss--tint .sss-btn[data-sss-do="all"]::before { background: #2f9e5b; }
-.sss--tint .sss-btn[data-sss-do="none"]::before { background: #d6453d; }
-.sss[data-sss-theme="dark"].sss--tint .sss-btn[data-sss-do="all"]::before, .sss[data-sss-theme="dark"].sss--tint .sss-btn[data-sss-do="none"]::before { box-shadow: 0 0 0 2px rgb(12 18 15 / .55); }
+/* Tint (setting "tint", on by default): "Accept all" soft green, "Reject all" soft red: the whole button tinted
+   (about 18%) with a 2px border of the same colour, same strength for both; text keeps the normal colour (AA). */
+.sss--tint .sss-btn[data-sss-do="all"], .sss--tint .sss-btn[data-sss-do="none"] { color: var(--sss-fg); border-width: 2px; }
+.sss--tint .sss-btn[data-sss-do="all"] { --sss-tint: #2f9e5b; background: color-mix(in srgb, var(--sss-tint) 18%, var(--sss-bg)); border-color: var(--sss-tint); }
+.sss--tint .sss-btn[data-sss-do="none"] { --sss-tint: #d6453d; background: color-mix(in srgb, var(--sss-tint) 18%, var(--sss-bg)); border-color: var(--sss-tint); }
+.sss[data-sss-theme="dark"].sss--tint .sss-btn[data-sss-do="all"] { --sss-tint: #4cc27a; }
+.sss[data-sss-theme="dark"].sss--tint .sss-btn[data-sss-do="none"] { --sss-tint: #f0665e; }
+.sss--tint .sss-btn[data-sss-do="all"]:hover, .sss--tint .sss-btn[data-sss-do="none"]:hover { filter: none; background: color-mix(in srgb, var(--sss-tint) 28%, var(--sss-bg)); }

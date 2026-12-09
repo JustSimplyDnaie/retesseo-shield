@@ -57,7 +57,7 @@ final class SSS_Settings {
 				'reconsent'    => 0, // Off since 2026.12.9: a wording change never asks people again ("Ask everyone again" still can).
 				'ask_after'    => 0, // Choices made before this time (the last "Ask everyone again") no longer count.
 				'family'       => '', // Parent domain shared by sites one organisation runs (e.g. example.com): one choice covers them all, and signed-in people's choice follows their account.
-				'tint'         => 1, // A small green dot on "Accept all" and red on "Reject all" (same size and strength); 0 = plain.
+				'tint'         => 1, // "Accept all" soft green, "Reject all" soft red (whole button, same strength); 0 = plain.
 				'footer_link'  => 1,
 				'floating'     => 0,
 				'off_services' => array(),

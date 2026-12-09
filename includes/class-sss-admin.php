@@ -79,7 +79,7 @@ final class SSS_Admin {
 	}
 
 	private static function foot() {
-		echo '<p class="sss-credit">Retesseo Shield ' . esc_html( SSS_VERSION ) . ' · Made by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a> for <a href="https://retesseo.com" target="_blank" rel="noopener">Retesseo</a></p></div>';
+		echo '<p class="sss-credit">Retesseo Shield ' . esc_html( SSS_VERSION ) . ' · a <a href="https://retesseo.com" target="_blank" rel="noopener">Retesseo</a> project, open source, maintained by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a></p></div>';
 	}
 
 	private static function form_open( $part ) {
@@ -177,7 +177,7 @@ final class SSS_Admin {
 		list( $h, $o ) = SSS_Antispam::totals();
 		$show = isset( $_GET['show'] ) ? sanitize_key( wp_unslash( $_GET['show'] ) ) : 'held'; // phpcs:ignore WordPress.Security.NonceVerification
 		$list = array_values( array_filter( $held, static function ( $x ) use ( $show ) { return 'all' === $show || $x['state'] === $show; } ) );
-		self::head( 'Antispam', 'Retesseo Shield by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a> checks comments, sign-ups and contact forms. Nothing is deleted straight away: caught messages wait here for 30 days.' );
+		self::head( 'Antispam', 'Retesseo Shield checks comments, sign-ups and contact forms. Nothing is deleted straight away: caught messages wait here for 30 days.' );
 		if ( ! SSS_Antispam::takes_over() ) {
 			echo '<div class="notice notice-warning"><p>Another plugin handles antispam on this site, so Shield’s antispam is waiting.</p></div>';
 		}
@@ -274,7 +274,7 @@ final class SSS_Admin {
 			printf( '<option value="%s"%s>%s</option>', esc_attr( $k ), selected( $c['position'], $k, false ), esc_html( $l ) );
 		}
 		echo '</select></label> &nbsp; <label>Button colour <input type="text" name="accent" value="' . esc_attr( $c['accent'] ) . '" placeholder="#1f6f50" style="width:100px"></label><br><br>';
-		self::check( 'tint', $c['tint'], 'A small green dot on “Accept all” and a red one on “Reject all” (same size and strength; the buttons stay equal). Untick for plain buttons.' );
+		self::check( 'tint', $c['tint'], 'Tint “Accept all” soft green and “Reject all” soft red (whole button, same strength; the buttons stay equal). Untick for plain buttons.' );
 		self::check( 'footer_link', $c['footer_link'], '“Cookie settings” next to the privacy link in the footer (also: any element with <code>data-cookie-settings</code>, a link to <code>#cookie-settings</code>, or the <code>[sss_cookie_settings]</code> shortcode)' );
 		self::check( 'floating', $c['floating'], 'Always show a small cookie button in the corner (it appears anyway when there’s no footer link)' );
 		echo '</td></tr><tr><th>Rules</th><td>';
