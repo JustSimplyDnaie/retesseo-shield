@@ -79,7 +79,7 @@ final class SSS_Admin {
 	}
 
 	private static function foot() {
-		echo '<p class="sss-credit">Retesseo Shield ' . esc_html( SSS_VERSION ) . ' · a <a href="https://retesseo.com" target="_blank" rel="noopener">Retesseo</a> project, open source, maintained by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a></p></div>';
+		echo '<p class="sss-credit">Retesseo Shield ' . esc_html( SSS_VERSION ) . ' · a <a href="https://retesseo.com" target="_blank" rel="noopener">Retesseo</a> project, open source, developed by <a href="https://dnaie.com" target="_blank" rel="noopener">JustSimplyDnaie</a></p></div>';
 	}
 
 	private static function form_open( $part ) {
