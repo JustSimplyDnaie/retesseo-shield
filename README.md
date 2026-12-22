@@ -1,5 +1,7 @@
 # Retesseo Shield
 
+> **This repository is archived.** 2026.12.12 is the last public version. It stays available under GPL-2.0-or-later, but it won't get any more updates or security fixes here. If you use it, plan to move to a maintained plugin.
+
 **Retesseo Shield — a [Retesseo](https://retesseo.com) project, open source, developed by [JustSimplyDnaie](https://dnaie.com).**
 
 Retesseo Shield *shields* your WordPress site from spam — and helps *shield* you from the cookie-law and GDPR kind of trouble, with consent that's asked properly and logged, so you can show it was. (Not legal advice.)
